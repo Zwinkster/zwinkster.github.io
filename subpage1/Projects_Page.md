@@ -76,6 +76,7 @@ The dataset that was provided contained 784,639 rows and nine features. The feat
 ### Packages
 Python packages we used include:
  - Pandas: used for data cleaning, transformation, and analysis.
+ - Numpy: used for scientific computing and data analysis.
  - SciPy: used for statistical calculations like z-scores and quantiles.
 
 ### Data Cleaning and Transformation
