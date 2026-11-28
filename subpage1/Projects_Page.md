@@ -84,13 +84,13 @@ Python packages we used include:
 #### Cleaning and Formatting
 Before performing safety stock calculations we first had to load the dataset and check for any irregularities. We started with changing the column names to match the metadata as some were misspelled or misformatted. When checking the data types of each feature almost all were correct, except `transaction_date` could be changed to datetime with a format that matches the metadata. 
 
-![leadtime](assets/img/leadtime.png)
+![leadtime](/assets/img/leadtime.png)
 
 Looking at `lead_time` we could see there were only three values used, 14, 21, and 28, except the ten 2800 errors that occurred. We made those values equal to 28 to correct the mistake. When evaluating the `order_quantity` and `unit_price` there were a lot of negative values which should not be possible. We used the `.abs()` function on those two columns to make the values positive and correct the mistake. 
 
 #### Missing Values
 
-![nan](assets/img/nan.png)
+![nan](/assets/img/nan.png)
 
 Finding the sum of missing values showed us how carefully we need to deal with these large numbers of empty cells. If we were to delete the rows with missing values we would lose over 10% of our dataset, or if we replace the values it could severely change our safety stock calculation. To reduce the amount of data leakage we decided to replace all NaN values with `missing` so we can use all rows of observations. This works since all missing columns contain categorical variables.
 
@@ -107,18 +107,18 @@ After data cleaning, we were able to perform transformations that provide a bett
 #### Filtering and Grouping
 Before we could calculate safety stock, we first had to make a new table that was grouped by SKU number for the make-to-stock items. To do this we filtered using the query `'stocking_type in "MTS"'` to make sure it was only make-to-stock items. Then we used the `.groupby()` and `.agg()` functions to group by SKU and keep the statistical summaries of quantitative variables. 
 
-![groupby](assets/img/groupby.png)
+![groupby](/assets/img/groupby.png)
 
 The resulting dataset contains 509 rows of SKUs with the necessary information to calculate the safety stock.
 
 #### Formula
 Safety stock is the additional inventory an organization should have on hand to meet and exceed expected demand. To determine the range of extra stock to have on hand we can use a different service level coefficient, or z-score. The equation we used uses the service level coefficient, demand standard deviation, and lead time as shown in the equation below.
 
-![sscalc](assets/img/sscalc.png)
+![sscalc](/assets/img/sscalc.png)
 
 To calculate this in Python we first assigned a .75, .90, and .95 z-score to a dummy variable using the `stats.norm.ppf()` function from the SciPy package. We then added a column for each service level using the code snippet below:
 
-![column](assets/img/column.png)
+![column](/assets/img/column.png)
 
 ### Results
 After creating a column for each service level, we chose the 95% service level to complete our analysis. Looking at the distribution of safety stock, we can see that the range of recommended stock is:
@@ -132,7 +132,7 @@ These units are rounded up to the nearest whole number as these cannot be decima
 ### Side Quest
 We also explored another approach of calculating safety stock using empirical quantiles. Empirical quantiles use the historical demand instead of just assuming it follows the bell-shaped curve of a normal distribution. To do this we had to create a new table called *Daily Order Quantity* where SKU was also grouped by date. We then added the order quantity to get the amount ordered daily. Using the `mquantiles()` function from SciPy, we were able to calculate the 75%, 90%, and 95% service level for each SKU. After calculating the quantiles, we were able to set up the safety stock calculation by using the code snippet below:
 
-![quantiles](assets/img/quantiles.png)
+![quantiles](/assets/img/quantiles.png)
 
  click [here](https://github.com/Zwinkster/Safety-Stock-Analysis---OM620) to visit this projects GitHub page.
 
